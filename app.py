@@ -145,6 +145,14 @@ def create_event():
             flash('结束时间必须晚于开始时间', 'error')
             return redirect(url_for('create_event'))
         
+        my_participations = Participation.query.filter_by(user_id=current_user.id).all()
+        my_events = [p.event for p in my_participations]
+        
+        for my_event in my_events:
+            if (start_time < my_event.end_time and end_time > my_event.start_time):
+                flash(f'活动时间与您已报名的活动 "{my_event.title}" 冲突，无法创建', 'error')
+                return redirect(url_for('create_event'))
+        
         event = Event(
             title=title,
             description=description,
