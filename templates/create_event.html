@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}创建活动 - 篮球俱乐部管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏀 创建新活动</h1>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">返回活动列表</a>
+</div>
+
+<form method="POST" action="{{ url_for('create_event') }}" onsubmit="return validateEvent()">
+    <div class="form-group">
+        <label for="title">活动标题 *</label>
+        <input type="text" id="title" name="title" required placeholder="请输入活动标题">
+    </div>
+    
+    <div class="form-group">
+        <label for="description">活动描述</label>
+        <textarea id="description" name="description" placeholder="请输入活动描述（可选）"></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="start_time">开始时间 *</label>
+        <input type="datetime-local" id="start_time" name="start_time" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="end_time">结束时间 *</label>
+        <input type="datetime-local" id="end_time" name="end_time" required>
+    </div>
+    
+    <button type="submit" class="btn btn-success">创建活动</button>
+</form>
+
+<script>
+function validateEvent() {
+    var startTime = document.getElementById('start_time').value;
+    var endTime = document.getElementById('end_time').value;
+    
+    if (!startTime || !endTime) {
+        alert('请填写开始时间和结束时间');
+        return false;
+    }
+    
+    var start = new Date(startTime);
+    var end = new Date(endTime);
+    var now = new Date();
+    
+    if (start >= end) {
+        alert('结束时间必须晚于开始时间');
+        return false;
+    }
+    
+    return true;
+}
+
+// 设置默认时间
+document.addEventListener('DOMContentLoaded', function() {
+    var now = new Date();
+    var tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(10, 0, 0, 0);
+    
+    var dayAfterTomorrow = new Date(tomorrow);
+    dayAfterTomorrow.setHours(12, 0, 0, 0);
+    
+    document.getElementById('start_time').value = formatDateTime(tomorrow);
+    document.getElementById('end_time').value = formatDateTime(dayAfterTomorrow);
+});
+
+function formatDateTime(date) {
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, '0');
+    var day = String(date.getDate()).padStart(2, '0');
+    var hours = String(date.getHours()).padStart(2, '0');
+    var minutes = String(date.getMinutes()).padStart(2, '0');
+    
+    return year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}我的待办 - 篮球俱乐部管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏀 我的待办活动</h1>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">浏览所有活动</a>
+</div>
+
+{% if events %}
+    {% for event in events %}
+    <div class="event-card {% if event.start_time < datetime.now() %}past{% endif %} my-event">
+        <div class="event-header">
+            <div>
+                <h3 class="event-title">{{ event.title }}</h3>
+                <p style="color: #666; font-size: 14px;">创建者：{{ event.creator.email }}</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                {% if event.creator_id == current_user.id %}
+                <span class="event-badge badge-creator">我创建的</span>
+                {% else %}
+                <span class="event-badge badge-joined">已报名</span>
+                {% endif %}
+                {% if event.start_time < datetime.now() %}
+                <span class="event-badge badge-past">已结束</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="event-info">
+            {% if event.description %}
+            <p><strong>描述：</strong>{{ event.description }}</p>
+            {% endif %}
+            <p><strong>开始时间：</strong>{{ event.start_time|datetime }}</p>
+            <p><strong>结束时间：</strong>{{ event.end_time|datetime }}</p>
+        </div>
+        
+        <div class="event-actions">
+            {% if event.start_time >= datetime.now() %}
+                {% if event.creator_id == current_user.id %}
+                <button class="btn btn-secondary" disabled>创建者不可取消</button>
+                {% else %}
+                <form action="{{ url_for('cancel_event', event_id=event.id) }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('确定要取消报名吗？')">取消报名</button>
+                </form>
+                {% endif %}
+            {% else %}
+            <span style="color: #666;">活动已结束</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="empty-state">
+    <h3>暂无待办活动</h3>
+    <p>您还没有报名任何活动</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="margin-top: 20px;">去浏览活动</a>
+</div>
+{% endif %}
+{% endblock %}
